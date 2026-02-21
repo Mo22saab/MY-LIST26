@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top 10 | Ultra Compact 6-Grid</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --card-bg: #0f0f0f;
+            --accent: #f5c518; /* IMDb Yellow */
+            --border: rgba(255, 255, 255, 0.08);
+            --transition: all 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Inter', -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            /* Sghert l-container chwiya bach l-cards y-tzayro l-wasṭ */
+            max-width: 1350px; 
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* --- Section Header --- */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 60px 0 30px 0;
+        }
+
+        h2.section-title {
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .line { flex-grow: 1; height: 2px; background: linear-gradient(to right, var(--border), transparent); }
+
+        /* --- Grid System: 6 per row f Desktop --- */
+        .top10-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr); 
+            gap: 25px; /* Zdt f l-gap bach l-cards y-sgharo f l-3ard */
+            margin-bottom: 60px;
+        }
+
+        .movie-card {
+            position: relative;
+            background: var(--card-bg);
+            border-radius: 8px;
+            aspect-ratio: 2 / 3.1; /* R-qaq chwiya */
+            overflow: hidden;
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .img-container { width: 100%; height: 100%; overflow: hidden; position: relative; }
+
+        .movie-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.9;
+            transition: var(--transition);
+        }
+
+        /* IMDb Rating Badge */
+        .imdb-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent);
+            color: #000;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.6rem;
+            font-weight: 900;
+            z-index: 7;
+        }
+
+        /* Rank Number Zozagi */
+        .rank-number {
+            position: absolute;
+            top: 6px;
+            left: 10px;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.3);
+            z-index: 6;
+            font-family: 'Archivo Black', sans-serif;
+        }
+
+        /* Hover Overlay */
+        .movie-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,1) 15%, rgba(0,0,0,0.4) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 12px;
+            z-index: 8;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .movie-card:hover .movie-overlay { opacity: 1; }
+        .movie-card:hover .movie-img { opacity: 0.5; transform: scale(1.1); }
+
+        .movie-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin: 0;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-year {
+            font-size: 0.65rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .movie-desc {
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* --- Responsive Styles --- */
+        @media (max-width: 1200px) { .top10-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 10px; }
+            .top10-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 0 4%; }
+            .movie-card { aspect-ratio: 2 / 2.8; }
+            .movie-overlay { opacity: 1; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 60%); }
+            .movie-desc { display: none; }
+            .rank-number { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="section-header">
+        <h2 class="section-title">Top 10 Series</h2>
+        <div class="line"></div>
+    </div>
+    <div class="top10-grid" id="seriesGrid"></div>
+
+    <div class="section-header">
+        <h2 class="section-title">Top 10 Movies</h2>
+        <div class="line"></div>
+    </div>
+    <div class="top10-grid" id="moviesGrid"></div>
+</div>
+
+<script>
+    const seriesData = [
+        {title: "Breaking Bad", year: "2008", rating: "9.5", img: "https://picsum.photos/400/600?random=1", desc: "A chemistry teacher turned meth kingpin fights for his legacy."},
+        {title: "Dark", year: "2017", rating: "8.7", img: "https://picsum.photos/400/600?random=2", desc: "A time-travel conspiracy across three generations in a small town."},
+        {title: "Stranger Things", year: "2016", rating: "8.7", img: "https://picsum.photos/400/600?random=3", desc: "A group of kids discover secret experiments and a parallel world."},
+        {title: "Succession", year: "2018", rating: "8.9", img: "https://picsum.photos/400/600?random=4", desc: "The Roy family battles for control of a global media empire."},
+        {title: "The Bear", year: "2022", rating: "8.6", img: "https://picsum.photos/400/600?random=5", desc: "A fine-dining chef returns home to run his family's sandwich shop."},
+        {title: "Mindhunter", year: "2017", rating: "8.6", img: "https://picsum.photos/400/600?random=6", desc: "FBI agents expand criminal science by interviewing serial killers."},
+        {title: "Narcos", year: "2015", rating: "8.8", img: "https://picsum.photos/400/600?random=7", desc: "The true-life story of drug cartels and law enforcement in Colombia."},
+        {title: "The Boys", year: "2019", rating: "8.7", img: "https://picsum.photos/400/600?random=8", desc: "Vigilantes set out to take down corrupt superheroes."},
+        {title: "Ozark", year: "2017", rating: "8.5", img: "https://picsum.photos/400/600?random=9", desc: "A financial advisor launders money for a Mexican drug cartel."},
+        {title: "The Crown", year: "2016", rating: "8.6", img: "https://picsum.photos/400/600?random=10", desc: "Follows the political and personal life of Queen Elizabeth II."}
+    ];
+
+    const moviesData = [
+        {title: "Interstellar",
+         year: "2014",
+        rating: "8.7",
+        img: "https://picsum.photos/400/600?random=11",
+        desc: "A team of explorers travel through a wormhole in space to save humanity."},
+        {title: "Inception",
+        year: "2010",
+        rating: "8.8",
+        img: "https://picsum.photos/400/600?random=12", 
+        desc: "A thief steals corporate secrets through dream-sharing technology."},
+        {title: "The Dark Knight", year: "2008", rating: "9.0", img: "https://picsum.photos/400/600?random=13", desc: "Batman faces his greatest challenge against the Joker."},
+        {title: "Dune: Part Two", year: "2024", rating: "8.9", img: "https://picsum.photos/400/600?random=14", desc: "Paul Atreides unites with the Fremen to seek revenge."},
+        {title: "The Godfather", year: "1972", rating: "9.2", img: "https://picsum.photos/400/600?random=15", desc: "The aging patriarch of a crime dynasty transfers control to his son."},
+        {title: "Pulp Fiction", year: "1994", rating: "8.9", img: "https://picsum.photos/400/600?random=16", desc: "The lives of mobsters and criminals intertwine in Los Angeles."},
+        {title: "Se7en", year: "1995", rating: "8.6", img: "https://picsum.photos/400/600?random=17", desc: "Two detectives hunt a serial killer who uses the seven deadly sins."},
+        {title: "Gladiator", year: "2000", rating: "8.5", img: "https://picsum.photos/400/600?random=18", desc: "A former Roman General sets out to exact revenge against the Emperor."},
+        {title: "The Batman", year: "2022", rating: "7.8", img: "https://picsum.photos/400/600?random=19", desc: "Batman ventures into Gotham City's underworld to find a killer."},
+        {title: "Heat", year: "1995", rating: "8.3", img: "https://picsum.photos/400/600?random=20", desc: "A group of high-end professional thieves start to feel the heat from the LAPD."}
+    ];
+
+    function populate(data, gridId) {
+        const grid = document.getElementById(gridId);
+        data.forEach((item, i) => {
+            grid.innerHTML += `
+                <a href="#" class="movie-card">
+                    <span class="rank-number">${i + 1}</span>
+                    <div class="imdb-badge">IMDb ${item.rating}</div>
+                    <div class="img-container">
+                        <img src="${item.img}" class="movie-img" alt="${item.title}">
+                    </div>
+                    <div class="movie-overlay">
+                        <h3 class="movie-title">${item.title}</h3>
+                        <span class="movie-year">${item.year}</span>
+                        <p class="movie-desc">${item.desc}</p>
+                    </div>
+                </a>
+            `;
+        });
+    }
+
+    populate(seriesData, 'seriesGrid');
+    populate(moviesData, 'moviesGrid');
+</script>
+
+</body>
+</html>
